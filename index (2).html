@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuition Class Management System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        header {
+            background: linear-gradient(120deg, #2563eb, #7c3aed);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        header h1 {
+            margin-bottom: 10px;
+        }
+        .students {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+        .student {
+            font-size: 35px;
+            animation: float 2s ease-in-out infinite;
+        }
+        .student:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+        .student p {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        h2 {
+            color: #1e293b;
+            margin: 25px 0 15px;
+        }
+        h3 {
+            margin-bottom: 12px;
+        }
+        /* Timetable and yearly plan */
+        .study-section {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .study-section h2 {
+            color: #1d4ed8;
+            margin-top: 0;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .study-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+            margin-bottom: 20px;
+        }
+        .study-table th,
+        .study-table td {
+            border: 1px solid #cbd5e1;
+            padding: 12px;
+            text-align: center;
+        }
+        .study-table th {
+            background: #2563eb;
+            color: white;
+        }
+        .study-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        .math {
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+        .science {
+            color: #15803d;
+            font-weight: bold;
+        }
+        .sst {
+            color: #9333ea;
+            font-weight: bold;
+        }
+        .year-plan {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .month-card {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid #2563eb;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .month-card h3 {
+            color: #1d4ed8;
+        }
+        .month-card p {
+            margin: 7px 0;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+        .note {
+            background: #fef3c7;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+        /* Attendance controls */
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        input, select {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .controls input {
+            flex: 1;
+            min-width: 180px;
+        }
+        /* Summary */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .summary-card {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+        }
+        .total { background: #2563eb; }
+        .present { background: #16a34a; }
+        .absent { background: #dc2626; }
+        .summary-card p {
+            font-size: 25px;
+            font-weight: bold;
+        }
+        /* Attendance table */
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+        .attendance-table th,
+        .attendance-table td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        .attendance-table th {
+            background: #1e293b;
+            color: white;
+        }
+        .present-row { background: #bbf7d0; }
+        .absent-row { background: #fecaca; }
+        /* Buttons */
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            opacity: 0.85;
+        }
+        .save-btn { background: #16a34a; }
+        .load-btn { background: #2563eb; }
+        /* Lists */
+        .list-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+        .list-box {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .list-box li {
+            margin: 7px 0 7px 20px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+        @media (max-width: 600px) {
+            body { padding: 8px; }
+            .container { padding: 12px; }
+            .summary { grid-template-columns: 1fr; }
+            .list-section { grid-template-columns: 1fr; }
+            .year-plan { grid-template-columns: 1fr; }
+            header h1 { font-size: 22px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .student { animation: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- HEADER -->
+    <header>
+        <h1>Tuition Class Management System</h1>
+        <p>Daily Attendance and Fee Management</p>
+        <div class="students">
+            <div class="student">
+ỽ📚
+                
+                <p>Let's Learn!</p>
+            </div>
+            <div class="student">
+⃗📖
+                
+                <p>Keep Growing!</p>
+            </div>
+        </div>
+    </header>
+    <!-- CLASS 10 CBSE WEEKLY TIMETABLE -->
+    <section class="study-section">
+        <h2>Class 10 CBSE - Weekly Study Timetable</h2>
+        <p style="margin-bottom:15px;">
+            Daily study schedule for Mathematics, Science
+            and Social Studies.
+        </p>
+        <div class="table-container">
+            <table class="study-table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>4:00 - 5:00 PM</th>
+                        <th>5:15 - 6:15 PM</th>
+                        <th>7:00 - 7:30 PM</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Monday</td>
+                        <td class="math">Mathematics</td>
+                        <td class="science">Science</td>
+                        <td class="sst">SST Revision</td>
+                    </tr>
+                    <tr>
+                        <td>Tuesday</td>
+                        <td class="science">Science</td>
+                        <td class="sst">Social Studies</td>
+                        <td class="math">Maths Practice</td>
+                    </tr>
+                    <tr>
+                        <td>Wednesday</td>
+                        <td class="math">Mathematics</td>
+                        <td class="science">Science</td>
+                        <td class="sst">SST Revision</td>
+                    </tr>
+                    <tr>
+                        <td>Thursday</td>
+                        <td class="sst">Social Studies</td>
+                        <td class="math">Mathematics</td>
+                        <td class="science">Science Revision</td>
+                    </tr>
+                    <tr>
+                        <td>Friday</td>
+                        <td class="science">Science</td>
+                        <td class="math">Mathematics</td>
+                        <td class="sst">Map Practice</td>
+                    </tr>
+                    <tr>
+                        <td>Saturday</td>
+                        <td class="math">Maths Test</td>
+                        <td class="science">Science Test</td>
+                        <td class="sst">SST Test</td>
+                    </tr>
+                    <tr>
+                        <td>Sunday</td>
+                        <td colspan="3">
+                            Weekly Revision, Backlog Completion
+                            and Practice Papers
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note">
+            <strong>Study Tip:</strong>
+            Take short breaks between sessions. Complete homework,
+            revise formulas, practise diagrams and maps, and solve
+            questions regularly.
+        </div>
+    </section>
+    <!-- WHOLE YEAR STUDY PLAN -->
+    <section class="study-section">
+        <h2>Class 10 CBSE - Whole Year Study Plan</h2>
+        <p style="margin-bottom:15px;">
+            Month-wise study plan for Maths, Science and Social Studies.
+        </p>
+        <div class="year-plan">
+            <div class="month-card">
+                <h3>April</h3>
+                <p><strong>Maths:</strong> Real Numbers, Polynomials</p>
+                <p><strong>Science:</strong> Chemical Reactions and Equations</p>
+                <p><strong>SST:</strong> History and Geography introductory 
+chapters</p>
+            </div>
+            <div class="month-card">
+                <h3>May</h3>
+                <p><strong>Maths:</strong> Pair of Linear Equations</p>
+                <p><strong>Science:</strong> Acids, Bases and Salts</p>
+                <p><strong>SST:</strong> History and Geography chapter coverage</p>
+            </div>
+            <div class="month-card">
+                <h3>June</h3>
+                <p><strong>Maths:</strong> Quadratic Equations</p>
+                <p><strong>Science:</strong> Metals and Non-metals</p>
+                <p><strong>SST:</strong> Political Science and Economics</p>
+            </div>
+            <div class="month-card">
+                <h3>July</h3>
+                <p><strong>Maths:</strong> Arithmetic Progressions</p>
+                <p><strong>Science:</strong> Carbon and Its Compounds</p>
+                <p><strong>SST:</strong> History and Geography continuation</p>
+            </div>
+            <div class="month-card">
+                <h3>August</h3>
+                <p><strong>Maths:</strong> Triangles and Coordinate Geometry</p>
+                <p><strong>Science:</strong> Life Processes and Control and 
+Coordination</p>
+                <p><strong>SST:</strong> Political Science and Economics 
+continuation</p>
+            </div>
+            <div class="month-card">
+                <h3>September</h3>
+                <p><strong>Maths:</strong> Introduction to Trigonometry</p>
+                <p><strong>Science:</strong> How Do Organisms Reproduce?</p>
+                <p><strong>SST:</strong> First-term revision and tests</p>
+            </div>
+            <div class="month-card">
+                <h3>October</h3>
+                <p><strong>Maths:</strong> Applications of Trigonometry and 
+Circles</p>
+                <p><strong>Science:</strong> Heredity and Light</p>
+                <p><strong>SST:</strong> Complete remaining History and Geography 
+chapters</p>
+            </div>
+            <div class="month-card">
+                <h3>November</h3>
+                <p><strong>Maths:</strong> Areas Related to Circles and Surface 
+Areas and Volumes</p>
+                <p><strong>Science:</strong> Human Eye and Electricity</p>
+                <p><strong>SST:</strong> Complete remaining Political Science and 
+Economics chapters</p>
+            </div>
+            <div class="month-card">
+                <h3>December</h3>
+                <p><strong>Maths:</strong> Statistics and Probability</p>
+                <p><strong>Science:</strong> Magnetic Effects and Our 
+Environment</p>
+                <p><strong>SST:</strong> Complete syllabus and practise maps</p>
+            </div>
+            <div class="month-card">
+                <h3>January</h3>
+                <p><strong>Maths:</strong> Full syllabus revision and sample 
+papers</p>
+                <p><strong>Science:</strong> Diagrams, numericals and full 
+revision</p>
+                <p><strong>SST:</strong> Map work, important questions and 
+revision</p>
+            </div>
+            <div class="month-card">
+                <h3>February</h3>
+                <p><strong>Maths:</strong> Board-style practice papers</p>
+                <p><strong>Science:</strong> Mock tests and weak chapter 
+revision</p>
+                <p><strong>SST:</strong> Mock tests and answer-writing practice</p>
+            </div>
+            <div class="month-card">
+                <h3>March</h3>
+                <p><strong>Maths:</strong> Final revision</p>
+                <p><strong>Science:</strong> Final revision</p>
+                <p><strong>SST:</strong> Final revision</p>
+                <p>Focus on the board examination schedule.</p>
+            </div>
+        </div>
+        <div class="note">
+            <strong>Important:</strong>
+            This is a suggested study sequence, not an official
+            CBSE chapter calendar. Check the current academic-year
+            CBSE syllabus and your school's teaching schedule before
+            assigning chapters to months.
+        </div>
+    </section>
+    <!-- STUDENT ATTENDANCE -->
+    <h2>Student Attendance</h2>
+    <div class="controls">
+        <input
+            type="date"
+            id="attendanceDate"
+            aria-label="Attendance date">
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search student name..."
+            oninput="searchStudent()">
+    </div>
+    <!-- SUMMARY -->
+    <div class="summary">
+        <div class="summary-card total">
+            <h3>Total Students</h3>
+            <p id="totalCount">20</p>
+        </div>
+        <div class="summary-card present">
+            <h3>Present</h3>
+            <p id="presentCount">0</p>
+        </div>
+        <div class="summary-card absent">
+            <h3>Absent</h3>
+            <p id="absentCount">0</p>
+        </div>
+    </div>
+    <!-- ATTENDANCE TABLE -->
+    <div class="table-container">
+        <table class="attendance-table">
+            <thead>
+                <tr>
+                    <th>Roll No.</th>
+                    <th>Student Name</th>
+                    <th>Attendance</th>
+                    <th>Fees Status</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+    </div>
+    <!-- BUTTONS -->
+    <div class="buttons">
+        <button class="save-btn" onclick="saveAttendance()">
+            Save Attendance
+        </button>
+        <button class="load-btn" onclick="loadAttendance()">
+            Load Attendance
+        </button>
+    </div>
+    <!-- ABSENT AND FEES LIST -->
+    <div class="list-section">
+        <div class="list-box">
+            <h3>Absent Students</h3>
+            <ul id="absentList">
+                <li>No absent students</li>
+            </ul>
+        </div>
+        <div class="list-box">
+            <h3>Pending Fees</h3>
+            <ul id="feesList">
+                <li>No pending fees</li>
+            </ul>
+        </div>
+    </div>
+    <footer>
+        <p>
+            Tuition Class Management System |
+            Student Management Made Easy
+        </p>
+    </footer>
+</div>
+<script>
+    // STUDENT NAMES
+    const students = [
+        "Aarav Sharma",
+        "Priya Patil",
+        "Rahul Verma",
+        "Sneha Joshi",
+        "Rohan Gupta",
+        "Ananya Deshmukh",
+        "Aditya Kulkarni",
+        "Pooja Shinde",
+        "Karan Mehta",
+        "Neha Pawar",
+        "Arjun Singh",
+        "Sakshi More",
+        "Omkar Jadhav",
+        "Riya Shah",
+        "Akash Yadav",
+        "Isha Chavan",
+        "Sahil Mishra",
+        "Tanvi Kale",
+        "Vivek Patil",
+        "Meera Joshi"
+    ];
+    // SET TODAY'S DATE
+    const dateInput = document.getElementById("attendanceDate");
+    function getLocalDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+    dateInput.value = getLocalDate();
+    // GENERATE STUDENT TABLE
+    function generateTable() {
+        const table = document.getElementById("studentTable");
+        table.innerHTML = "";
+        students.forEach((student, index) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${student}</td>
+                <td>
+                    <select class="attendance"
+                        onchange="updateSummary()">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="fees"
+                        onchange="updateSummary()">
+                        <option value="Paid">Paid</option>
+                        <option value="Not Paid">Not Paid</option>
+                    </select>
+                </td>
+            `;
+            table.appendChild(row);
+        });
+        updateSummary();
+    }
+    // UPDATE SUMMARY
+    function updateSummary() {
+        const rows = document.querySelectorAll("#studentTable tr");
+        let present = 0;
+        let absent = 0;
+        const absentStudents = [];
+        const unpaidStudents = [];
+        rows.forEach(row => {
+            const name = row.cells[1].textContent;
+            const attendance = row.querySelector(".attendance").value;
+            const fees = row.querySelector(".fees").value;
+            row.classList.remove("present-row", "absent-row");
+            if (attendance === "Present") {
+                present++;
+                row.classList.add("present-row");
+            } else {
+                absent++;
+                absentStudents.push(name);
+                row.classList.add("absent-row");
+            }
+            if (fees === "Not Paid") {
+                unpaidStudents.push(name);
+            }
+        });
+        document.getElementById("totalCount").textContent = rows.length;
+        document.getElementById("presentCount").textContent = present;
+        document.getElementById("absentCount").textContent = absent;
+        // ABSENT STUDENTS
+        const absentList = document.getElementById("absentList");
+        absentList.innerHTML = "";
+        if (absentStudents.length === 0) {
+            absentList.innerHTML = "<li>No absent students</li>";
+        } else {
+            absentStudents.forEach(name => {
+                const li = document.createElement("li");
+                li.textContent = name;
+                absentList.appendChild(li);
+            });
+        }
+        // PENDING FEES
+        const feesList = document.getElementById("feesList");
+        feesList.innerHTML = "";
+        if (unpaidStudents.length === 0) {
+            feesList.innerHTML = "<li>No pending fees</li>";
+        } else {
+            unpaidStudents.forEach(name => {
+                const li = document.createElement("li");
+                li.textContent = name;
+                feesList.appendChild(li);
+            });
+        }
+    }
+    // SEARCH STUDENT
+    function searchStudent() {
+        const searchValue = document
+            .getElementById("searchInput")
+            .value.toLowerCase();
+        const rows = document.querySelectorAll("#studentTable tr");
+        rows.forEach(row => {
+            const studentName = row.cells[1]
+                .textContent.toLowerCase();
+            row.style.display =
+                studentName.includes(searchValue) ? "" : "none";
+        });
+    }
+    // SAVE ATTENDANCE
+    function saveAttendance() {
+        const selectedDate = dateInput.value;
+        if (!selectedDate) {
+            alert("Please select a date.");
+            return;
+        }
+        const rows = document.querySelectorAll("#studentTable tr");
+        const attendanceData = [];
+        rows.forEach(row => {
+            attendanceData.push({
+                name: row.cells[1].textContent,
+                attendance: row.querySelector(".attendance").value,
+                fees: row.querySelector(".fees").value
+            });
+        });
+        localStorage.setItem(
+            "attendance_" + selectedDate,
+            JSON.stringify(attendanceData)
+        );
+        alert("Attendance saved successfully!");
+    }
+    // LOAD ATTENDANCE
+    function loadAttendance() {
+        const selectedDate = dateInput.value;
+        if (!selectedDate) {
+            alert("Please select a date.");
+            return;
+        }
+        const savedData = localStorage.getItem(
+            "attendance_" + selectedDate
+        );
+        if (!savedData) {
+            alert("No attendance record found for this date.");
+            return;
+        }
+        const attendanceData = JSON.parse(savedData);
+        const rows = document.querySelectorAll("#studentTable tr");
+        rows.forEach((row, index) => {
+            const data = attendanceData[index];
+            if (data && data.name === row.cells[1].textContent) {
+                row.querySelector(".attendance").value =
+                    data.attendance;
+                row.querySelector(".fees").value =
+                    data.fees;
+            }
+        });
+        updateSummary();
+        alert("Attendance loaded successfully!");
+    }
+    // GENERATE TABLE WHEN PAGE LOADS
+    generateTable();
+</script>
+</body>
+</html>
